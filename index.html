@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bonus Calculator</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+}
+
+.calculator {
+    background: #202033;
+    padding: 25px;
+    border-radius: 18px;
+    width: 320px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+}
+
+h2 {
+    color: white;
+    text-align: center;
+}
+
+#display {
+    width: 100%;
+    height: 60px;
+    font-size: 25px;
+    text-align: right;
+    padding: 10px;
+    margin-bottom: 15px;
+    border: none;
+    border-radius: 8px;
+    background: #f1f1f1;
+}
+
+.buttons {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 9px;
+}
+
+button {
+    height: 55px;
+    border: none;
+    border-radius: 8px;
+    background: #45455e;
+    color: white;
+    font-size: 20px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+button:hover {
+    background: #7777a8;
+    transform: scale(1.05);
+}
+
+button:active {
+    transform: scale(0.95);
+}
+
+.operator {
+    background: #6558c8;
+}
+
+.clear {
+    background: #d64b5b;
+}
+
+.equal {
+    background: #16a085;
+}
+
+@media (max-width: 400px) {
+    .calculator {
+        width: 90%;
+        padding: 18px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="calculator">
+
+<h2>Calculator</h2>
+
+<input type="text" id="display" value="0" readonly>
+
+<div class="buttons">
+
+<button class="clear" onclick="clearDisplay()">C</button>
+<button onclick="deleteLast()">DEL</button>
+<button class="operator" onclick="appendOperator('/')">÷</button>
+<button class="operator" onclick="appendOperator('*')">×</button>
+
+<button onclick="appendNumber('7')">7</button>
+<button onclick="appendNumber('8')">8</button>
+<button onclick="appendNumber('9')">9</button>
+<button class="operator" onclick="appendOperator('-')">−</button>
+
+<button onclick="appendNumber('4')">4</button>
+<button onclick="appendNumber('5')">5</button>
+<button onclick="appendNumber('6')">6</button>
+<button class="operator" onclick="appendOperator('+')">+</button>
+
+<button onclick="appendNumber('1')">1</button>
+<button onclick="appendNumber('2')">2</button>
+<button onclick="appendNumber('3')">3</button>
+<button onclick="appendNumber('.')">.</button>
+
+<button onclick="appendNumber('0')">0</button>
+<button class="equal" onclick="calculate()">=</button>
+
+</div>
+</div>
+
+<script>
+
+const display = document.getElementById("display");
+
+let expression = "";
+let resultShown = false;
+
+function appendNumber(number) {
+
+    if (resultShown) {
+        expression = "";
+        resultShown = false;
+    }
+
+    if (number === ".") {
+        let currentNumber = expression.split(/[+\-*/]/).pop();
+
+        if (currentNumber.includes(".")) return;
+
+        if (currentNumber === "") {
+            expression += "0";
+        }
+    }
+
+    expression += number;
+    display.value = expression;
+}
+
+function appendOperator(op) {
+
+    if (expression === "") return;
+
+    if (/[+\-*/]$/.test(expression)) {
+        expression = expression.slice(0, -1);
+    }
+
+    expression += op;
+    resultShown = false;
+    display.value = expression;
+}
+
+function calculate() {
+
+    if (expression === "" || /[+\-*/.]$/.test(expression)) return;
+
+    try {
+        let result = Function('"use strict"; return (' + expression + ')')();
+
+        if (!Number.isFinite(result)) {
+            display.value = "Cannot divide by zero";
+            expression = "";
+            resultShown = true;
+            return;
+        }
+
+        display.value = Number(result.toFixed(8));
+        expression = String(Number(result.toFixed(8)));
+        resultShown = true;
+
+    } catch {
+        display.value = "Error";
+        expression = "";
+        resultShown = true;
+    }
+}
+
+function clearDisplay() {
+
+    expression = "";
+    display.value = "0";
+    resultShown = false;
+}
+
+function deleteLast() {
+
+    if (resultShown) {
+        clearDisplay();
+        return;
+    }
+
+    expression = expression.slice(0, -1);
+    display.value = expression || "0";
+}
+
+document.addEventListener("keydown", function(event) {
+
+    if (event.key >= "0" && event.key <= "9") {
+        appendNumber(event.key);
+    }
+
+    else if (event.key === ".") {
+        appendNumber(".");
+    }
+
+    else if (["+", "-", "*", "/"].includes(event.key)) {
+        appendOperator(event.key);
+    }
+
+    else if (event.key === "Enter" || event.key === "=") {
+        event.preventDefault();
+        calculate();
+    }
+
+    else if (event.key === "Escape") {
+        clearDisplay();
+    }
+
+    else if (event.key === "Backspace") {
+        deleteLast();
+    }
+
+});
+
+</script>
+
+</body>
+</html>
